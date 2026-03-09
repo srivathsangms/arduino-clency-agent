@@ -13,14 +13,15 @@ import {
   TabBarToolbarRegistry,
 } from '@theia/core/lib/browser/shell/tab-bar-toolbar';
 import { SpectreWidget } from './spectre-widget';
-import { FrontendApplicationContribution } from '@theia/core/lib/browser/frontend-application-contribution';
+import { FrontendApplicationContribution } from '@theia/core/lib/browser';
+import { SidebarMenu } from '@theia/core/lib/browser/shell/sidebar-menu-widget';
 
 /**
  * Namespace containing all Spectre AI assistant command definitions.
  * These commands control the Spectre widget visibility and chat management.
  */
-namespace SpectreCommands {
-  export const TOGGLE: Command = { id: 'spectre.toggle', label: 'Spectre' };
+export namespace SpectreCommands {
+  export const TOGGLE: Command = { id: 'spectre.toggle', label: 'Clency AI' };
   export const NEW_CHAT: Command = {
     id: 'spectre.newChat',
     label: 'New Chat',
@@ -38,6 +39,14 @@ namespace SpectreCommands {
   };
 }
 
+export const clencyMenu: SidebarMenu = {
+  id: 'arduino-clency-menu',
+  iconClass: 'clency-animated-icon',
+  title: 'Clency AI',
+  menuPath: ['clency-agent-menu'],
+  order: -1,
+};
+
 /**
  * View contribution for the Spectre AI assistant widget.
  * Manages widget registration, toolbar items, commands, and ensures the Spectre icon
@@ -46,13 +55,13 @@ namespace SpectreCommands {
 @injectable()
 export class SpectreViewContribution
   extends AbstractViewContribution<SpectreWidget>
-  implements TabBarToolbarContribution, FrontendApplicationContribution
-{
+  implements TabBarToolbarContribution, FrontendApplicationContribution {
+
   constructor() {
     super({
       widgetId: SpectreWidget.ID,
-      widgetName: SpectreWidget.LABEL,
-      defaultWidgetOptions: { area: 'left' },
+      widgetName: 'Clency AI',
+      defaultWidgetOptions: { area: 'right' },
       toggleCommandId: SpectreCommands.TOGGLE.id,
     });
   }
@@ -113,15 +122,16 @@ export class SpectreViewContribution
     });
   }
 
-  /**
-   * Called when the frontend application starts.
-   * Ensures the Spectre view is created so the icon appears in the left panel.
-   * Uses deferred execution to avoid blocking IDE startup.
-   */
   async onStart(): Promise<void> {
+    // Add Clency AI to the bottom left menu above the profile icon
+    const leftPanelHandler = (this.shell as any).leftPanelHandler;
+    if (leftPanelHandler) {
+      leftPanelHandler.addBottomMenu(clencyMenu);
+    }
+
     // Defer, and swallow any error to avoid blocking startup
     Promise.resolve().then(() =>
-      this.openView({ activate: false, reveal: true }).catch(() => undefined)
+      this.openView({ activate: false, reveal: false }).catch(() => undefined)
     );
   }
 }

@@ -25,116 +25,90 @@ export class SpectreSecretsServiceImpl implements SpectreSecretsService {
   /** Registered frontend clients for status change notifications */
   private readonly clients = new Set<SpectreSecretsServiceClient>();
 
-  private readonly keychain = new Keychain({
-    credentialsSection: SERVICE_SECTION,
-    account: ACCOUNT,
-  });
+  private memoryCache = new Map<string, string>();
 
-  /**
-   * Storage strategy (in priority order):
-   * 1. In-memory cache - Fast path for repeated reads
-   * 2. OS keychain - Secure storage (keytar/keychain) when available
-   * 3. File fallback - Plain text file (~/.arduino-ide/spectre.key) if keychain unavailable
-   *
-   * Note: File fallback is NOT encrypted, used only when OS keychain fails.
-   */
-  private memoryCache?: string;
-  private readonly fallbackFile = path.join(
-    os.homedir(),
-    '.arduino-ide',
-    'spectre.key'
-  );
+  private getFallbackFile(model?: string): string {
+    const filename = model ? `spectre-${model}.key` : 'spectre.key';
+    return path.join(os.homedir(), '.arduino-ide', filename);
+  }
 
-  /**
-   * Read API key from storage (memory → keychain → file).
-   * @returns API key if found, undefined otherwise
-   */
-  private async readKey(): Promise<string | undefined> {
-    // 1. Memory cache (fastest)
-    if (this.memoryCache) {
-      return this.memoryCache;
+  private getKeychain(model?: string): Keychain {
+    return new Keychain({
+      credentialsSection: SERVICE_SECTION,
+      account: model ? `${model}ApiKey` : ACCOUNT,
+    });
+  }
+
+  private async readKey(model?: string): Promise<string | undefined> {
+    const cacheKey = model || 'default';
+    if (this.memoryCache.has(cacheKey)) {
+      return this.memoryCache.get(cacheKey);
     }
 
-    // 2. Try secure keychain first
+    const keychain = this.getKeychain(model);
     try {
-      const keychainKey = await this.keychain.getStoredCredentials();
+      const keychainKey = await keychain.getStoredCredentials();
       if (keychainKey) {
-        this.memoryCache = keychainKey;
+        this.memoryCache.set(cacheKey, keychainKey);
         return keychainKey;
       }
     } catch {
-      // Keychain unavailable or failed, continue to file fallback
+      // ignore
     }
 
-    // 3. File fallback (unencrypted, best-effort only)
     try {
-      const fileKey = await fs.promises.readFile(this.fallbackFile, 'utf8');
+      const fileKey = await fs.promises.readFile(this.getFallbackFile(model), 'utf8');
       const key = fileKey.trim();
       if (key) {
-        this.memoryCache = key;
+        this.memoryCache.set(cacheKey, key);
         return key;
       }
     } catch {
-      // File doesn't exist or unreadable
+      // ignore
     }
 
     return undefined;
   }
 
-  /**
-   * Write API key to storage (keychain + file fallback + memory).
-   * Strategy:
-   * - Prefer OS keychain
-   * - Use plaintext file fallback ONLY if keychain storage fails
-   * - If keychain succeeds, remove any existing fallback file
-   * @param key API key to store, or undefined to clear
-   */
-  private async writeKey(key: string | undefined): Promise<void> {
+  private async writeKey(key: string | undefined, model?: string): Promise<void> {
+    const cacheKey = model || 'default';
+    const keychain = this.getKeychain(model);
+
     if (!key) {
-      // Clear all storage locations
       await Promise.allSettled([
-        this.keychain.deleteCredentials(),
-        this.deleteFile(),
+        keychain.deleteCredentials(),
+        this.deleteFile(model),
       ]);
-      this.memoryCache = undefined;
+      this.memoryCache.delete(cacheKey);
       return;
     }
 
-    // Store in memory immediately for fast access
-    this.memoryCache = key;
+    this.memoryCache.set(cacheKey, key);
 
-    // Prefer secure keychain. Only fall back to plaintext file if keychain fails.
     try {
-      await this.keychain.storeCredentials(key);
-      // Keychain succeeded, ensure we don't keep a plaintext copy around.
-      await Promise.allSettled([this.deleteFile()]);
+      await keychain.storeCredentials(key);
+      await Promise.allSettled([this.deleteFile(model)]);
     } catch (error) {
-      // Keychain unavailable or failed; use plaintext file as a last resort.
       spectreWarn(
         'Spectre API keychain storage failed; falling back to plaintext file storage.',
         error
       );
-      await this.writeFile(key);
+      await this.writeFile(key, model);
     }
   }
 
-  /**
-   * Write API key to file fallback.
-   */
-  private async writeFile(key: string): Promise<void> {
-    const dir = path.dirname(this.fallbackFile);
+  private async writeFile(key: string, model?: string): Promise<void> {
+    const fallbackFile = this.getFallbackFile(model);
+    const dir = path.dirname(fallbackFile);
     await fs.promises.mkdir(dir, { recursive: true });
-    await fs.promises.writeFile(this.fallbackFile, key, { mode: 0o600 });
+    await fs.promises.writeFile(fallbackFile, key, { mode: 0o600 });
   }
 
-  /**
-   * Delete file fallback if it exists.
-   */
-  private async deleteFile(): Promise<void> {
+  private async deleteFile(model?: string): Promise<void> {
+    const fallbackFile = this.getFallbackFile(model);
     try {
-      await fs.promises.unlink(this.fallbackFile);
+      await fs.promises.unlink(fallbackFile);
     } catch (error: any) {
-      // Ignore ENOENT (file doesn't exist) - that's the desired state
       if (error?.code !== 'ENOENT') {
         throw error;
       }
@@ -155,27 +129,43 @@ export class SpectreSecretsServiceImpl implements SpectreSecretsService {
 
   async getStatus(): Promise<SpectreSecretsStatus> {
     const key = await this.readKey();
-    return { hasApiKey: !!key };
+    const claudeKey = await this.readKey('claude');
+    const chatGptKey = await this.readKey('chatgpt');
+    return {
+      hasApiKey: !!key,
+      hasClaudeApiKey: !!claudeKey,
+      hasChatGptApiKey: !!chatGptKey,
+    };
   }
 
-  async getApiKey(): Promise<string | undefined> {
-    // Check environment variable first (for development/testing)
-    const envKey = process.env.ARDUINO_GEMINI_API_KEY?.trim();
-    if (envKey) {
-      return envKey;
+  async getApiKey(model?: string): Promise<string | undefined> {
+    if (!model || model.startsWith('gemini')) {
+      const envKey = process.env.ARDUINO_GEMINI_API_KEY?.trim();
+      if (envKey) return envKey;
+    } else if (model.startsWith('claude')) {
+      return this.readKey('claude');
+    } else if (model.includes('gpt')) {
+      return this.readKey('chatgpt');
     }
-    // Fall back to stored key
-    return this.readKey();
+    return this.readKey(model);
   }
 
-  async setApiKey(apiKey: string): Promise<void> {
-    await this.writeKey(apiKey);
-    this.notifyStatusChange({ hasApiKey: true });
+  async setApiKey(apiKey: string, model?: string): Promise<void> {
+    let keyName = model;
+    if (model?.startsWith('claude')) keyName = 'claude';
+    if (model?.includes('gpt')) keyName = 'chatgpt';
+
+    await this.writeKey(apiKey, keyName);
+    this.notifyStatusChange(await this.getStatus());
   }
 
-  async clearApiKey(): Promise<void> {
-    await this.writeKey(undefined);
-    this.notifyStatusChange({ hasApiKey: false });
+  async clearApiKey(model?: string): Promise<void> {
+    let keyName = model;
+    if (model?.startsWith('claude')) keyName = 'claude';
+    if (model?.includes('gpt')) keyName = 'chatgpt';
+
+    await this.writeKey(undefined, keyName);
+    this.notifyStatusChange(await this.getStatus());
   }
 
   /**

@@ -15,11 +15,14 @@
   display: flex;
   flex-direction: column;
   height: 100%;
-  outline: none; /* Remove focus border when clicking widget */
+  outline: none;
+  background-color: #050505 !important;
+  color: #f1f1f1 !important;
+  font-family: 'Times New Roman', Times, serif !important;
 }
 
 .arduino-spectre-widget:focus {
-  outline: none; /* Ensure no focus outline on the widget container */
+  outline: none;
 }
 
 /* ============================================================================
@@ -60,6 +63,7 @@
   padding: 6px 8px;
   overflow-x: auto;
 }
+
 .spectre-tab {
   white-space: nowrap;
   padding: 4px 10px;
@@ -70,9 +74,11 @@
   border: 1px solid transparent;
   transition: background-color 0.2s ease, border-color 0.2s ease;
 }
+
 .spectre-tab:hover {
   background: var(--theia-list-hoverBackground);
 }
+
 .spectre-tab.active {
   background: var(--theia-tab-activeBackground, var(--theia-button-background));
   border-color: var(--theia-focusBorder, var(--theia-button-background));
@@ -89,9 +95,7 @@
   flex: 1;
   overflow: auto;
   margin: 0 8px;
-  border: 1px solid var(--theia-editorWidget-border);
-  border-radius: 10px;
-  background: var(--theia-editor-background);
+  background-color: transparent !important;
   padding: 10px;
 }
 
@@ -104,24 +108,43 @@
   display: flex;
   margin-bottom: 10px;
 }
-.spectre-row.user { justify-content: flex-end; }
-.spectre-row.assistant { justify-content: flex-start; }
+
+.spectre-row.user {
+  justify-content: flex-end;
+}
+
+.spectre-row.assistant {
+  justify-content: flex-start;
+}
 
 .spectre-bubble {
-  max-width: 80%;
-  border-radius: 14px;
-  padding: 8px 12px;
-  border: 1px solid var(--theia-editorWidget-border);
-  box-shadow: 0 1px 1px rgba(0,0,0,0.08);
+  max-width: 85%;
+  border-radius: 12px;
+  padding: 12px 16px;
   word-wrap: break-word;
   overflow-wrap: break-word;
+  background-color: #1a1a1a !important;
+  color: #ffffff !important;
+  font-family: 'Times New Roman', Times, serif !important;
+  font-size: 15px;
+  line-height: 1.5;
+  text-shadow: 0 0 3px rgba(255, 255, 255, 0.6) !important;
+  box-shadow: 0 2px 10px rgba(0, 0, 0, 0.5);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  letter-spacing: 0.3px;
 }
+
 .spectre-bubble.user {
-  background: var(--theia-editorSuggestWidget-background);
+  background-color: #2a2a2a !important;
+  border-bottom-right-radius: 4px;
 }
+
 .spectre-bubble.assistant {
-  background: var(--theia-input-background);
+  background-color: #111111 !important;
+  border-bottom-left-radius: 4px;
+  box-shadow: 0 0 15px rgba(255, 255, 255, 0.05);
 }
+
 .spectre-meta {
   font-size: 11px;
   opacity: 0.6;
@@ -138,40 +161,47 @@
   display: flex;
   align-items: stretch;
   gap: 8px;
-  padding: 8px;
+  padding: 12px;
+  border-top: 1px solid rgba(255, 255, 255, 0.1);
 }
 
 .spectre-input .input-wrap {
   flex: 1;
   display: flex;
   align-items: stretch;
-  border: 1px solid var(--theia-editorWidget-border);
-  background: var(--theia-editorWidget-background);
-  border-radius: 18px;
-  padding: 6px 12px;
-  min-height: 90px; /* 1.5x previous height */
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  background-color: #111 !important;
+  border-radius: 16px;
+  padding: 8px 14px;
+  min-height: 50px;
   position: relative;
   flex-direction: column;
   transition: border-color 0.2s ease, box-shadow 0.2s ease;
 }
 
 .spectre-input .input-wrap:focus-within {
-  border-color: var(--theia-focusBorder, var(--theia-button-background));
-  box-shadow: 0 0 0 1px var(--theia-focusBorder, var(--theia-button-background));
+  border-color: rgba(255, 255, 255, 0.6);
+  box-shadow: 0 0 10px rgba(255, 255, 255, 0.2);
 }
+
 .spectre-input textarea {
   flex: 1;
   border: none;
   outline: none;
   background: transparent;
-  color: var(--theia-foreground);
+  color: #fff !important;
+  font-family: 'Times New Roman', Times, serif !important;
+  text-shadow: 0 0 3px rgba(255, 255, 255, 0.6) !important;
   resize: none;
   max-height: 200px;
-  min-height: 48px;
-  line-height: 18px;
-  font-family: inherit;
-  font-size: 13px;
-  padding: 4px 0 4px 0;
+  min-height: 24px;
+  line-height: 1.5;
+  font-size: 15px;
+  padding: 4px 0;
+}
+
+.spectre-input textarea::placeholder {
+  color: rgba(255, 255, 255, 0.5) !important;
 }
 
 .spectre-icon-button {
@@ -187,13 +217,16 @@
   cursor: pointer;
   transition: background-color 0.2s ease, transform 0.1s ease;
 }
+
 .spectre-icon-button:hover:not(:disabled) {
   background: var(--theia-button-hoverBackground);
   transform: translateY(-1px);
 }
+
 .spectre-icon-button:active:not(:disabled) {
   transform: translateY(0);
 }
+
 .spectre-send-large {
   width: 50px;
   height: 90px;
@@ -218,27 +251,32 @@
   border-top: 1px solid var(--theia-editorWidget-border);
   margin-top: 6px;
 }
+
 .spectre-status-left {
   display: inline-flex;
   align-items: center;
   gap: 6px;
   flex-wrap: wrap;
 }
+
 .spectre-chip.compact {
   padding: 2px 6px;
   font-size: 11px;
   font-family: var(--theia-ui-font-family, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Arial, sans-serif);
   font-weight: normal;
 }
+
 .spectre-inline-quota {
   display: inline-flex;
   align-items: center;
   gap: 4px;
 }
+
 .spectre-inline-quota-text {
   font-size: 11px;
   opacity: 0.8;
 }
+
 .spectre-inline-send {
   width: 42px;
   height: 42px;
@@ -253,22 +291,39 @@
   font-size: 18px;
   transition: background-color 0.2s ease, transform 0.1s ease;
 }
+
 .spectre-inline-send:hover:not(:disabled) {
   background: var(--theia-button-hoverBackground);
   transform: scale(1.05);
 }
+
 .spectre-inline-send:active:not(:disabled) {
   transform: scale(0.95);
 }
-.spectre-inline-send.spectre-stop { background: var(--theia-secondaryButton-background); color: var(--theia-secondaryButton-foreground); }
-.spectre-inline-send:disabled { opacity: .5; cursor: default; }
+
+.spectre-inline-send.spectre-stop {
+  background: var(--theia-secondaryButton-background);
+  color: var(--theia-secondaryButton-foreground);
+}
+
+.spectre-inline-send:disabled {
+  opacity: .5;
+  cursor: default;
+}
+
 .spectre-icon-button[disabled] {
   opacity: 0.5;
   cursor: default;
 }
 
-.spectre-send { background: var(--theia-button-background); }
-.spectre-stop { background: var(--theia-secondaryButton-background); color: var(--theia-secondaryButton-foreground); }
+.spectre-send {
+  background: var(--theia-button-background);
+}
+
+.spectre-stop {
+  background: var(--theia-secondaryButton-background);
+  color: var(--theia-secondaryButton-foreground);
+}
 
 /* ============================================================================
    MESSAGE CONTENT STYLING
@@ -282,6 +337,7 @@
   font-size: 13px;
   line-height: 1.4;
 }
+
 .spectre-bubble code {
   font-family: var(--theia-code-font-family);
 }
@@ -335,6 +391,7 @@
 .spectre-bubble.loading {
   position: relative;
 }
+
 .spectre-bubble.loading::after {
   content: '';
   display: inline-block;
@@ -348,7 +405,9 @@
 }
 
 @keyframes spin {
-  to { transform: rotate(360deg); }
+  to {
+    transform: rotate(360deg);
+  }
 }
 
 /* ============================================================================
@@ -398,7 +457,7 @@
   font-weight: 500;
   padding: 6px 10px;
   transition: all 0.15s ease;
-  box-shadow: 0 1px 2px rgba(0,0,0,0.1);
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.1);
   display: flex;
   align-items: center;
   gap: 6px;
@@ -409,12 +468,12 @@
 .spectre-copy-button:hover {
   background: var(--theia-button-hoverBackground);
   transform: translateY(-1px);
-  box-shadow: 0 2px 4px rgba(0,0,0,0.15);
+  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.15);
 }
 
 .spectre-copy-button:active {
   transform: translateY(0);
-  box-shadow: 0 1px 2px rgba(0,0,0,0.1);
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.1);
 }
 
 .spectre-copy-button.copied {
@@ -442,7 +501,7 @@
   border: 1px solid var(--theia-editorWidget-border);
   background: var(--theia-editor-background);
   overflow: hidden;
-  box-shadow: 0 1px 3px rgba(0,0,0,0.1);
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
 }
 
 .spectre-code-header {
@@ -485,7 +544,7 @@
 .spectre-code-action-btn:hover {
   background: var(--theia-button-hoverBackground);
   transform: translateY(-1px);
-  box-shadow: 0 1px 2px rgba(0,0,0,0.15);
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.15);
 }
 
 .spectre-code-action-btn:active {
@@ -535,9 +594,11 @@
   .spectre-bubble {
     border-width: 2px;
   }
+
   .spectre-chip {
     border-width: 2px;
   }
+
   .spectre-copy-button {
     border-width: 2px;
   }
@@ -677,10 +738,13 @@
 }
 
 @keyframes pulse {
-  0%, 100% {
+
+  0%,
+  100% {
     opacity: 1;
     transform: scale(1);
   }
+
   50% {
     opacity: 0.6;
     transform: scale(1.1);
@@ -692,13 +756,16 @@
   .spectre-task {
     border: 1px solid var(--theia-editorWidget-border);
   }
+
   .spectre-task.task-in-progress {
     border-width: 2px;
     border-color: var(--theia-button-background);
   }
+
   .spectre-task.task-completed {
     border-color: #28a745;
   }
+
   .spectre-task.task-failed {
     border-color: var(--theia-errorForeground, #f48771);
   }
@@ -743,7 +810,7 @@
   border-radius: 8px;
   background: var(--theia-editor-background);
   overflow: hidden;
-  box-shadow: 0 1px 3px rgba(0,0,0,0.1);
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
 }
 
 .spectre-diff-header {
@@ -907,12 +974,12 @@
     border-left: 3px solid #28a745;
     background: rgba(40, 167, 69, 0.2);
   }
-  
+
   .spectre-diff-line-remove {
     border-left: 3px solid #d73a49;
     background: rgba(215, 58, 73, 0.2);
   }
-  
+
   .spectre-diff-container {
     border-width: 2px;
   }
@@ -969,9 +1036,12 @@
 
 /* Pulse animation for summarizing indicator */
 @keyframes pulse {
-  0%, 100% {
+
+  0%,
+  100% {
     opacity: 0.5;
   }
+
   50% {
     opacity: 1;
   }
@@ -982,16 +1052,43 @@
   .spectre-memory-footer {
     border-top-width: 2px;
   }
-  
+
   .spectre-memory-footer.memory-ok {
     border-left-width: 4px;
   }
-  
+
   .spectre-memory-footer.memory-medium {
     border-left-width: 4px;
   }
-  
+
   .spectre-memory-footer.memory-high {
     border-left-width: 4px;
   }
+}
+
+.clency-animated-icon {
+  background-image: url('../icons/clency.gif') !important;
+  background-position: center !important;
+  background-repeat: no-repeat !important;
+  background-size: cover !important;
+  width: var(--theia-private-sidebar-icon-size, 30px) !important;
+  height: var(--theia-private-sidebar-icon-size, 30px) !important;
+  border-radius: 50% !important;
+  background-color: black !important;
+  display: block !important;
+  margin: 0 auto !important;
+  overflow: hidden !important;
+  box-sizing: border-box !important;
+}
+
+.clency-agent-item {
+  display: flex !important;
+  justify-content: center !important;
+  align-items: center !important;
+  padding: 0px !important;
+  margin: 5px 0 !important;
+}
+
+.clency-agent-item .clency-animated-icon {
+  opacity: 1 !important;
 }

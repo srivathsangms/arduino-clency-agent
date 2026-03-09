@@ -319,11 +319,11 @@ const properties: ArduinoPreferenceSchemaProperties = {
   // Spectre AI Assistant Configuration
   'arduino.spectre.model': {
     type: 'string',
-    enum: ['gemini-2.5-flash', 'gemini-2.5-flash-lite'],
+    enum: ['gemini-2.5-flash', 'gemini-2.5-flash-lite', 'claude-3-haiku', 'gpt-4o-mini'],
     default: 'gemini-2.5-flash',
     markdownDescription: nls.localize(
       'arduino/preferences/spectre.model',
-      "AI model used by the Spectre assistant. **'gemini-2.5-flash'** provides balanced performance and comprehensive responses. **'gemini-2.5-flash-lite'** offers faster response times with reduced token usage. Defaults to 'gemini-2.5-flash'."
+      "AI model used by the Clency assistant. Select between Gemini, Claude, and ChatGPT models."
     ),
   },
   'arduino.spectre.mode': {
@@ -332,7 +332,7 @@ const properties: ArduinoPreferenceSchemaProperties = {
     default: 'basic',
     markdownDescription: nls.localize(
       'arduino/preferences/spectre.mode',
-      "Operating mode for the Spectre assistant. **'basic'** provides direct question-and-answer responses for code explanations and guidance. **'agent'** enables autonomous task execution, including multi-step planning, code generation, and file modifications. Defaults to 'basic'."
+      "Operating mode for the Clency assistant. **'basic'** provides direct question-and-answer responses for code explanations and guidance. **'agent'** enables autonomous task execution, including multi-step planning, code generation, and file modifications. Defaults to 'basic'."
     ),
   },
 };
@@ -371,7 +371,7 @@ export interface ArduinoConfiguration {
   'arduino.sketch.inoBlueprint': string;
   'arduino.checkForUpdates': boolean;
   'arduino.monitor.dockPanel': MonitorWidgetDockPanel;
-  'arduino.spectre.model': 'gemini-2.5-flash' | 'gemini-2.5-flash-lite';
+  'arduino.spectre.model': 'gemini-2.5-flash' | 'gemini-2.5-flash-lite' | 'claude-3-haiku' | 'gpt-4o-mini';
   'arduino.spectre.mode': 'basic' | 'agent';
 }
 

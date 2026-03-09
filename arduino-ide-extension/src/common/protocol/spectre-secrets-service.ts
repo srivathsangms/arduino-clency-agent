@@ -26,7 +26,9 @@ export const SpectreSecretsService = Symbol('SpectreSecretsService');
  * @property hasApiKey - True if API key is stored in secure storage
  */
 export interface SpectreSecretsStatus {
-  hasApiKey: boolean;
+  hasApiKey: boolean; // Gemini
+  hasClaudeApiKey?: boolean;
+  hasChatGptApiKey?: boolean;
 }
 
 /**
@@ -36,37 +38,10 @@ export interface SpectreSecretsStatus {
  */
 export interface SpectreSecretsService
   extends RpcServer<SpectreSecretsServiceClient> {
-  /**
-   * Retrieves current API key status from secure storage.
-   *
-   * @returns Promise resolving to status indicating if key is stored
-   */
   getStatus(): Promise<SpectreSecretsStatus>;
-
-  /**
-   * Retrieves the stored API key from secure storage.
-   * Used internally by AI service to make API calls.
-   *
-   * @returns Promise resolving to API key if stored, undefined otherwise
-   */
-  getApiKey(): Promise<string | undefined>;
-
-  /**
-   * Stores API key securely in the platform keychain.
-   * Notifies all connected clients of status change.
-   *
-   * @param apiKey - The Gemini API key to store securely
-   * @returns Promise resolving when key is stored
-   */
-  setApiKey(apiKey: string): Promise<void>;
-
-  /**
-   * Removes API key from secure storage.
-   * Notifies all connected clients of status change.
-   *
-   * @returns Promise resolving when key is cleared
-   */
-  clearApiKey(): Promise<void>;
+  getApiKey(model?: string): Promise<string | undefined>;
+  setApiKey(apiKey: string, model?: string): Promise<void>;
+  clearApiKey(model?: string): Promise<void>;
 
   /**
    * Unregisters a client when connection is closed.

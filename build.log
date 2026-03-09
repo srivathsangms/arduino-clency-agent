@@ -1,0 +1,53 @@
+yarn run v1.22.22
+$ lerna run build:dev
+(node:17956) [DEP0040] DeprecationWarning: The `punycode` module is deprecated. Please use a userland alternative instead.
+(Use `node --trace-deprecation ...` to show where the warning was created)
+lerna notice cli v7.4.2
+lerna info versioning independent
+
+ >  Lerna (powered by Nx)   Running target build:dev for 2 projects:
+
+    - arduino-ide-extension
+    - electron-app
+
+ 
+
+> arduino-ide-extension:"build:dev"
+
+(node:17956) [DEP0060] DeprecationWarning: The `util._extend` API is deprecated. Please use Object.assign() instead.
+arduino-ide-extension: [2K[1Garduino-ide-extension: [2m$ yarn build[22m
+arduino-ide-extension: [2K[1Garduino-ide-extension: [2m$ rimraf lib[22m
+arduino-ide-extension: [2K[1G[2m$ tsc[22m
+arduino-ide-extension: [2K[1G[2m$ ncp ./src/node/cli-protocol/ ./lib/node/cli-protocol/[22m
+
+> electron-app:"build:dev"
+
+electron-app: [2K[1Gelectron-app: [2m$ yarn prebuild[22m
+electron-app: [2K[1Gelectron-app: [2m$ rimraf lib[22m
+electron-app: [2K[1G[2m$ theia build --config webpack.dev.js --mode development[22m
+electron-app: Found cached ffmpeg library.
+electron-app: Hashes are equal, not replacing the ffmpeg library.
+electron-app: "C:\Users\SRI\Documents\Projects\arduino-forsk - Copy\arduino-ide-ai-assistant\node_modules\electron\dist\ffmpeg.dll" does not contain proprietary codecs (13 found).
+electron-app: Failed to resolve module: arduino-ide-extension
+electron-app: (node:11064) [DEP0190] DeprecationWarning: Passing args to a child process with shell option true can lead to security vulnerabilities, as the arguments are not escaped, only concatenated.
+electron-app: (Use `node --trace-deprecation ...` to show where the warning was created)
+electron-app: 'C:\Users\SRI\Documents\Projects\arduino-forsk' is not recognized as an internal or external command,
+electron-app: operable program or batch file.
+electron-app: Error: webpack exited with an unexpected code: 1.
+electron-app:     at ChildProcess.<anonymous> (C:\Users\SRI\Documents\Projects\arduino-forsk - Copy\arduino-ide-ai-assistant\node_modules\[4m@theia\application-manager[24m\lib\application-process.js:72:28)
+electron-app: [90m    at ChildProcess.emit (node:events:508:28)[39m
+electron-app: [90m    at maybeClose (node:internal/child_process:1101:16)[39m
+electron-app: [90m    at ChildProcess._handle.onexit (node:internal/child_process:305:5)[39m
+electron-app: [2K[1G[94minfo[39m Visit [1mhttps://yarnpkg.com/en/docs/cli/run[22m for documentation about this command.
+electron-app: [2K[1G[31merror[39m Command failed with exit code 1.
+
+ 
+
+ >  Lerna (powered by Nx)   Running target build:dev for 2 projects failed
+
+   Failed tasks:
+   
+   - electron-app:build:dev
+
+error Command failed with exit code 1.
+info Visit https://yarnpkg.com/en/docs/cli/run for documentation about this command.

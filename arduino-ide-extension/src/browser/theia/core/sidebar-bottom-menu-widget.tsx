@@ -11,6 +11,8 @@ import React from '@theia/core/shared/react';
 import { accountMenu } from '../../contributions/account';
 import { CreateFeatures } from '../../create/create-features';
 import { ApplicationConnectionStatusContribution } from './connection-status-service';
+import { clencyMenu, SpectreCommands } from '../../spectre/spectre-view-contribution';
+import { CommandService } from '@theia/core';
 
 @injectable()
 export class SidebarBottomMenuWidget extends TheiaSidebarBottomMenuWidget {
@@ -18,6 +20,8 @@ export class SidebarBottomMenuWidget extends TheiaSidebarBottomMenuWidget {
   private readonly createFeatures: CreateFeatures;
   @inject(ApplicationConnectionStatusContribution)
   private readonly connectionStatue: ApplicationConnectionStatusContribution;
+  @inject(CommandService)
+  private readonly commandService: CommandService;
 
   @postConstruct()
   protected init(): void {
@@ -60,9 +64,15 @@ export class SidebarBottomMenuWidget extends TheiaSidebarBottomMenuWidget {
     return (
       <div
         key={item.menu.id}
-        className="theia-sidebar-menu-item"
+        className={`theia-sidebar-menu-item ${item.menu.id === clencyMenu.id ? 'clency-agent-item' : ''}`}
         title={item.menu.title}
-        onClick={(e) => this.onClick(e, item.menu.menuPath)}
+        onClick={(e) => {
+          if (item.menu.id === clencyMenu.id) {
+            this.commandService.executeCommand(SpectreCommands.TOGGLE.id);
+          } else {
+            this.onClick(e, item.menu.menuPath);
+          }
+        }}
         onMouseDown={this.onMouseDown}
         onMouseEnter={(e) => this.onMouseEnter(e, item.menu.title)}
         onMouseOut={this.onMouseOut}

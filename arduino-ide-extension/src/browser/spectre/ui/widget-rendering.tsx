@@ -301,7 +301,7 @@ export function renderMessage(props: MessageProps): React.ReactNode {
           className="spectre-meta"
           style={{ textAlign: isUser ? 'right' : 'left' }}
         >
-          {isUser ? 'You' : 'Spectre'}
+          {isUser ? 'You' : 'Clency AI'}
         </div>
         {message.role === 'assistant' ? (
           <div style={{ position: 'relative' }}>
@@ -373,9 +373,8 @@ export function renderCharacterLimitWarning(
 
   return (
     <div
-      className={`spectre-warning ${
-        inputLength > charLimit ? 'error' : 'warning'
-      }`}
+      className={`spectre-warning ${inputLength > charLimit ? 'error' : 'warning'
+        }`}
       role="alert"
       aria-live="assertive"
     >
@@ -607,8 +606,7 @@ export function renderInlineQuota(props: InlineQuotaProps): React.ReactNode {
     )}%)\n` +
     `RPM: ${rpmUsed}/${rpmLimit}\n` +
     `Client RPM (60s): ${clientRpm}/${rpmLimit}\n` +
-    `Daily (Pacific): ${
-      dailyStats.requests
+    `Daily (Pacific): ${dailyStats.requests
     } requests, ${dailyStats.tokens.toLocaleString()} tokens`;
 
   return (

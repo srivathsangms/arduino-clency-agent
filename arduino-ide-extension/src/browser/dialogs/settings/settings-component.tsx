@@ -65,7 +65,7 @@ export class SettingsComponent extends React.Component<
       this.state &&
       prevState &&
       JSON.stringify(SettingsComponent.State.toSettings(this.state)) !==
-        JSON.stringify(SettingsComponent.State.toSettings(prevState))
+      JSON.stringify(SettingsComponent.State.toSettings(prevState))
     ) {
       this.props.settingsService.update(
         SettingsComponent.State.toSettings(this.state),
@@ -87,10 +87,14 @@ export class SettingsComponent extends React.Component<
         // Load Spectre API key status after initial state is set
         return this.props.secretsService.getStatus();
       })
-      .then(({ hasApiKey }: { hasApiKey: boolean }) =>
-        this.setState({ spectreHasApiKey: hasApiKey })
+      .then((status) =>
+        this.setState({
+          spectreHasApiKey: status.hasApiKey,
+          spectreHasClaudeApiKey: status.hasClaudeApiKey,
+          spectreHasChatGptApiKey: status.hasChatGptApiKey
+        })
       )
-      .catch(() => this.setState({ spectreHasApiKey: false }));
+      .catch(() => this.setState({ spectreHasApiKey: false, spectreHasClaudeApiKey: false, spectreHasChatGptApiKey: false }));
     this.toDispose.pushAll([
       this.props.settingsService.onDidChange((settings) =>
         this.setState((prevState) => ({
@@ -103,14 +107,22 @@ export class SettingsComponent extends React.Component<
         // Refresh Spectre status when dialog is reset/reopened
         this.props.secretsService
           .getStatus()
-          .then(({ hasApiKey }: { hasApiKey: boolean }) =>
-            this.setState({ spectreHasApiKey: hasApiKey })
+          .then((status) =>
+            this.setState({
+              spectreHasApiKey: status.hasApiKey,
+              spectreHasClaudeApiKey: status.hasClaudeApiKey,
+              spectreHasChatGptApiKey: status.hasChatGptApiKey
+            })
           )
-          .catch(() => this.setState({ spectreHasApiKey: false }));
+          .catch(() => this.setState({ spectreHasApiKey: false, spectreHasClaudeApiKey: false, spectreHasChatGptApiKey: false }));
       }),
       // Subscribe to API key status change events from backend
       this.props.secretsFrontendClient.onStatusChangeEvent((status) => {
-        this.setState({ spectreHasApiKey: status.hasApiKey });
+        this.setState({
+          spectreHasApiKey: status.hasApiKey,
+          spectreHasClaudeApiKey: status.hasClaudeApiKey,
+          spectreHasChatGptApiKey: status.hasChatGptApiKey
+        });
       }),
     ]);
   }
@@ -423,8 +435,8 @@ export class SettingsComponent extends React.Component<
         ? 'English'
         : language
       : language.localizedLanguageName ||
-        language.languageName ||
-        language.languageId;
+      language.languageName ||
+      language.languageId;
     return (
       <option key={key} value={value}>
         {label}
@@ -486,7 +498,7 @@ export class SettingsComponent extends React.Component<
                 className="theia-input stretch"
                 type="password"
                 placeholder={
-                  this.state.spectreHasApiKey
+                  this.hasCurrentApiKey
                     ? nls.localize('arduino/spectre/keyStored', 'Key stored')
                     : nls.localize('arduino/spectre/keyNotSet', 'Not set')
                 }
@@ -508,7 +520,7 @@ export class SettingsComponent extends React.Component<
               <button
                 className="theia-button shrink"
                 disabled={
-                  this.state.spectreBusy || !this.state.spectreHasApiKey
+                  this.state.spectreBusy || !this.hasCurrentApiKey
                 }
                 onClick={this.clearApiKeyDidClick}
               >
@@ -526,9 +538,9 @@ export class SettingsComponent extends React.Component<
                 }
               >
                 <option value="gemini-2.5-flash">Gemini 2.5 Flash</option>
-                <option value="gemini-2.5-flash-lite">
-                  Gemini 2.5 Flash Lite
-                </option>
+                <option value="gemini-2.5-flash-lite">Gemini 2.5 Flash Lite</option>
+                <option value="claude-3-haiku">Claude 3 Haiku</option>
+                <option value="gpt-4o-mini">ChatGPT 4o Mini</option>
               </select>
             </div>
             <div className="flex-line">
@@ -920,6 +932,13 @@ export class SettingsComponent extends React.Component<
     const copyNetwork = deepClone(network);
     return copyNetwork;
   }
+  private get hasCurrentApiKey(): boolean {
+    const model = this.state.spectreModel;
+    if (model?.startsWith('claude')) return !!this.state.spectreHasClaudeApiKey;
+    if (model?.includes('gpt')) return !!this.state.spectreHasChatGptApiKey;
+    return !!this.state.spectreHasApiKey;
+  }
+
   /**
    * Saves the Spectre API key to the backend secure storage.
    * After saving, clears the input field and refreshes the status
@@ -932,11 +951,13 @@ export class SettingsComponent extends React.Component<
     }
     try {
       this.setState({ spectreBusy: true });
-      await this.props.secretsService.setApiKey(key);
+      await this.props.secretsService.setApiKey(key, this.state.spectreModel);
       // Clear the input after saving; refresh status from backend to be sure
       const status = await this.props.secretsService.getStatus();
       this.setState({
         spectreHasApiKey: status.hasApiKey,
+        spectreHasClaudeApiKey: status.hasClaudeApiKey,
+        spectreHasChatGptApiKey: status.hasChatGptApiKey,
         spectreApiKeyInput: '',
       });
     } finally {
@@ -952,13 +973,15 @@ export class SettingsComponent extends React.Component<
   protected clearApiKeyDidClick = async (): Promise<void> => {
     try {
       this.setState({ spectreBusy: true });
-      await this.props.secretsService.clearApiKey();
+      await this.props.secretsService.clearApiKey(this.state.spectreModel);
       // Clear any typed value and refresh the status to avoid stale UI
       const status = await this.props.secretsService
         .getStatus()
-        .catch(() => ({ hasApiKey: false }));
+        .catch(() => ({ hasApiKey: false, hasClaudeApiKey: false, hasChatGptApiKey: false }));
       this.setState({
-        spectreHasApiKey: status.hasApiKey,
+        spectreHasApiKey: !!status.hasApiKey,
+        spectreHasClaudeApiKey: !!status.hasClaudeApiKey,
+        spectreHasChatGptApiKey: !!status.hasChatGptApiKey,
         spectreApiKeyInput: '',
       });
     } finally {
@@ -968,11 +991,15 @@ export class SettingsComponent extends React.Component<
 
   private async refreshSpectreStatus(): Promise<void> {
     try {
-      const { hasApiKey } = await this.props.secretsService.getStatus();
-      this.setState({ spectreHasApiKey: hasApiKey });
+      const status = await this.props.secretsService.getStatus();
+      this.setState({
+        spectreHasApiKey: !!status.hasApiKey,
+        spectreHasClaudeApiKey: !!status.hasClaudeApiKey,
+        spectreHasChatGptApiKey: !!status.hasChatGptApiKey,
+      });
     } catch {
       // If backend is unavailable, assume no API key is configured
-      this.setState({ spectreHasApiKey: false });
+      this.setState({ spectreHasApiKey: false, spectreHasClaudeApiKey: false, spectreHasChatGptApiKey: false });
     }
   }
 }
@@ -992,6 +1019,8 @@ export namespace SettingsComponent {
     // Spectre UI-only state
     spectreApiKeyInput: string;
     spectreHasApiKey: boolean;
+    spectreHasClaudeApiKey?: boolean;
+    spectreHasChatGptApiKey?: boolean;
     spectreBusy: boolean;
   };
   export namespace State {
@@ -1003,6 +1032,8 @@ export namespace SettingsComponent {
         ),
         spectreApiKeyInput: '',
         spectreHasApiKey: false,
+        spectreHasClaudeApiKey: false,
+        spectreHasChatGptApiKey: false,
         spectreBusy: false,
       };
     }
@@ -1033,6 +1064,8 @@ export namespace SettingsComponent {
         // to maintain the current UI state during settings updates
         spectreApiKeyInput: prevState.spectreApiKeyInput,
         spectreHasApiKey: prevState.spectreHasApiKey,
+        spectreHasClaudeApiKey: prevState.spectreHasClaudeApiKey,
+        spectreHasChatGptApiKey: prevState.spectreHasChatGptApiKey,
         spectreBusy: prevState.spectreBusy,
         // Keep the raw text the user typed for additional URLs
         rawAdditionalUrlsValue: prevState.rawAdditionalUrlsValue,

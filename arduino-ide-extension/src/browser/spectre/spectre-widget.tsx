@@ -245,7 +245,7 @@ interface SpectreState extends ChatManagerState {
 @injectable()
 export class SpectreWidget extends ReactWidget implements SpectreAiClient {
   static readonly ID = 'arduino-spectre-widget';
-  static readonly LABEL = 'Spectre';
+  static readonly LABEL = 'Clency AI';
 
   @inject(SpectreAiService) private readonly ai: SpectreAiService;
   @inject(SpectreAiFrontendClient)
@@ -481,7 +481,7 @@ export class SpectreWidget extends ReactWidget implements SpectreAiClient {
         // Place caret at end
         try {
           input.selectionStart = input.selectionEnd = input.value.length;
-        } catch (err) {}
+        } catch (err) { }
       } else {
         // Ensure the container is at least focusable
         (this.node as HTMLElement).setAttribute(

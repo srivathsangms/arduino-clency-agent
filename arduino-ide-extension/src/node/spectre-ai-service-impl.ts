@@ -432,17 +432,17 @@ export class SpectreAiServiceImpl implements SpectreAiService {
    * @throws Error if API key is not configured or generation fails
    */
   async generate(request: SpectreAiRequest): Promise<SpectreAiResponse> {
-    const apiKey = await this.getApiKey();
-    if (!apiKey) {
-      throw new Error(
-        'No Gemini API key configured. Set it in Preferences → Spectre.'
-      );
-    }
-
     const model = mapModel(request.model || 'gemini-2.5-flash');
     const abortKey =
       request.abortKey ||
       `${Date.now()}-${Math.random().toString(36).slice(2)}`;
+
+    const apiKey = await this.secretsService.getApiKey(model);
+    if (!apiKey) {
+      throw new Error(
+        `No API key configured for ${model}. Set it in Preferences → Spectre.`
+      );
+    }
 
     const reservationTokens = estimateTotalInputTokens(request);
     const maxOutputTokens = clampOutputTokens(
@@ -456,8 +456,8 @@ export class SpectreAiServiceImpl implements SpectreAiService {
       model: model as any,
       abortKey,
       generationConfig: {
-         ...request.generationConfig,
-         maxOutputTokens,
+        ...request.generationConfig,
+        maxOutputTokens,
       },
       enableAgentMode: request.enableAgentMode === true,
       functionDeclarations:
@@ -524,9 +524,9 @@ export class SpectreAiServiceImpl implements SpectreAiService {
     this.quota.cleanWindows();
     const head = this.queue[0]
       ? {
-          model: this.queue[0].model,
-          reservationTokens: this.queue[0].reservationTokens,
-        }
+        model: this.queue[0].model,
+        reservationTokens: this.queue[0].reservationTokens,
+      }
       : undefined;
 
     return this.quota.buildQuotaUpdate({
@@ -795,8 +795,8 @@ export class SpectreAiServiceImpl implements SpectreAiService {
 
     const userInput = buildPrompt(prompt);
     const sdk = await this.ensureSdk();
-    const apiKey = await this.getApiKey();
-    if (!apiKey) throw new Error('No Gemini API key configured.');
+    const apiKey = await this.secretsService.getApiKey(model);
+    if (!apiKey) throw new Error(`No API key configured for ${model}.`);
 
     return this.attemptGenerationWithRetries({
       sdk,
@@ -1088,8 +1088,7 @@ export class SpectreAiServiceImpl implements SpectreAiService {
         controller.abort();
         reject(
           new Error(
-            `Request timeout after ${
-              TIMING_CONSTANTS.REQUEST_TIMEOUT / 1000
+            `Request timeout after ${TIMING_CONSTANTS.REQUEST_TIMEOUT / 1000
             } seconds. The API may be unresponsive.`
           )
         );
@@ -1255,11 +1254,4 @@ export class SpectreAiServiceImpl implements SpectreAiService {
     }
   }
 
-  /**
-   * Retrieves Gemini API key from secrets service.
-   * Environment variable ARDUINO_GEMINI_API_KEY takes precedence for development/testing.
-   */
-  private async getApiKey(): Promise<string | undefined> {
-    return this.secretsService.getApiKey();
-  }
 }

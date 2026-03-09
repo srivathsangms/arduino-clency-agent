@@ -1,0 +1,46 @@
+yarn run v1.22.22
+$ lerna run build:dev
+(node:10200) [DEP0040] DeprecationWarning: The `punycode` module is deprecated. Please use a userland alternative instead.
+(Use `node --trace-deprecation ...` to show where the warning was created)
+lerna notice cli v7.4.2
+lerna info versioning independent
+
+ >  Lerna (powered by Nx)   Running target build:dev for 2 projects:
+
+    - arduino-ide-extension
+    - electron-app
+
+ 
+
+> arduino-ide-extension:"build:dev"
+
+(node:10200) [DEP0060] DeprecationWarning: The `util._extend` API is deprecated. Please use Object.assign() instead.
+arduino-ide-extension: [2K[1Garduino-ide-extension: [2m$ yarn build[22m
+arduino-ide-extension: [2K[1Garduino-ide-extension: [2m$ rimraf lib[22m
+arduino-ide-extension: [2K[1G[2m$ tsc[22m
+arduino-ide-extension: [2K[1G[2m$ ncp ./src/node/cli-protocol/ ./lib/node/cli-protocol/[22m
+
+> electron-app:"build:dev"
+
+electron-app: [2K[1Gelectron-app: [2m$ yarn prebuild[22m
+electron-app: [2K[1Gelectron-app: [2m$ rimraf lib[22m
+electron-app: [2K[1G[2m$ theia build --config webpack.dev.js --mode development[22m
+electron-app: [Error: ENOENT: no such file or directory, open 'c:\Users\SRI\DOCUME~1\Projects\ARDUIN~3\arduino-ide-ai-assistant\node_modules\electron\dist\version'] {
+electron-app:   errno: [33m-4058[39m,
+electron-app:   code: [32m'ENOENT'[39m,
+electron-app:   syscall: [32m'open'[39m,
+electron-app:   path: [32m'c:\\Users\\SRI\\DOCUME~1\\Projects\\ARDUIN~3\\arduino-ide-ai-assistant\\node_modules\\electron\\dist\\version'[39m
+electron-app: }
+electron-app: [2K[1G[94minfo[39m Visit [1mhttps://yarnpkg.com/en/docs/cli/run[22m for documentation about this command.
+electron-app: [2K[1G[31merror[39m Command failed with exit code 1.
+
+ 
+
+ >  Lerna (powered by Nx)   Running target build:dev for 2 projects failed
+
+   Failed tasks:
+   
+   - electron-app:build:dev
+
+error Command failed with exit code 1.
+info Visit https://yarnpkg.com/en/docs/cli/run for documentation about this command.
